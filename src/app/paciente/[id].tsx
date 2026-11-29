@@ -1,21 +1,37 @@
-import { View, Text, Image, ScrollView, Alert, StyleSheet } from 'react-native';
+import { useState, useEffect } from 'react';
+import { View, Text, Image, ScrollView, ActivityIndicator, Alert, StyleSheet } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Boton from '@/components/Boton';
-import { pacientesMock } from '@/data/pacientesMock';
-import { Colores, Espacio, Radio, Tipografia } from '@/constants/tema';
+import { obtenerPaciente, Paciente } from '@/services/api';
+import { Colores, Espacio, Tipografia } from '@/constants/tema';
 
 export default function FichaPaciente() {
   const insets = useSafeAreaInsets(); // antes de cualquier return
   const { id } = useLocalSearchParams<{ id: string }>();
-  const paciente = pacientesMock.find((p) => p.id.toString() === id);
+  const [paciente, setPaciente] = useState<Paciente | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!paciente) {
+  useEffect(() => {
+    let activo = true;
+    obtenerPaciente(id)
+      .then((p) => activo && setPaciente(p))
+      .catch((e) => activo && setError(e.message));
+    return () => {
+      activo = false;
+    };
+  }, [id]);
+
+  if (error) {
     return (
       <View style={styles.vacio}>
-        <Text style={styles.texto}>Paciente no encontrado.</Text>
+        <Text style={styles.texto}>{error}</Text>
       </View>
     );
+  }
+
+  if (!paciente) {
+    return <ActivityIndicator style={styles.vacio} size="large" color={Colores.primario} />;
   }
 
   return (
