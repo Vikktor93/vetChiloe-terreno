@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // una visita valida: campos obligatorios con texto, sin campos extra
+    // y con la fecha puesta por el servidor
+    function visitaValida(v) {
+      return v.keys().hasAll(['pacienteId', 'pacienteNombre', 'predio', 'motivo', 'fecha'])
+        && v.keys().hasOnly(['pacienteId', 'pacienteNombre', 'predio', 'motivo', 'observaciones', 'fecha'])
+        && v.pacienteId is int && v.pacienteId > 0
+        && v.pacienteNombre is string && v.pacienteNombre.size() > 0
+        && v.predio is string && v.predio.trim().size() > 0 && v.predio.size() <= 100
+        && v.motivo is string && v.motivo.trim().size() > 0 && v.motivo.size() <= 200
+        && (!('observaciones' in v) || (v.observaciones is string && v.observaciones.size() <= 500))
+        && v.fecha == request.time;
+    }
+
+    match /visitas/{visitaId} {
+      // solo la app (con sesion) puede leer
+      allow read: if request.auth != null;
+      // solo se crean visitas validas
+      allow create: if request.auth != null && visitaValida(request.resource.data);
+      // una visita registrada no se cambia ni se borra desde la app
+      allow update, delete: if false;
+    }
+
+    // todo lo demas queda cerrado
+  }
+}
