@@ -3,12 +3,12 @@ import FotoPaciente from "@/components/FotoPaciente";
 import { Colores, Espacio, Radio, Tamano, Tipografia } from "@/constants/tema";
 import { Paciente } from "@/data/pacientesMock";
 import { obtenerPaciente } from "@/services/api";
+import { escucharVisitasDePaciente, Visita } from "@/services/visitas";
 import * as Haptics from "expo-haptics";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -32,6 +32,10 @@ export default function FichaPaciente() {
       activo = false;
     };
   }, [id]);
+
+  // reto opcional: historial de visitas solo de este paciente
+  const [visitas, setVisitas] = useState<Visita[]>([]);
+  useEffect(() => escucharVisitasDePaciente(Number(id), setVisitas), [id]);
 
   if (error) {
     return (
@@ -72,6 +76,23 @@ export default function FichaPaciente() {
             <Text style={styles.valor}>{valor}</Text>
           </View>
         ))}
+
+        <Text style={styles.seccion} accessibilityRole="header">
+          Visitas en terreno
+        </Text>
+        {visitas.length === 0 ? (
+          <Text style={styles.sinVisitas}>Este paciente aún no tiene visitas.</Text>
+        ) : (
+          visitas.map((v) => (
+            <View key={v.id} style={styles.visita}>
+              <Text style={styles.valor}>{v.motivo}</Text>
+              <Text style={styles.etiqueta}>{v.predio}</Text>
+              <Text style={styles.etiqueta}>
+                {v.fecha?.toLocaleString("es-CL") ?? "Guardando..."}
+              </Text>
+            </View>
+          ))
+        )}
       </ScrollView>
 
       {/* accion principal fija abajo, en la zona del pulgar */}
@@ -83,7 +104,10 @@ export default function FichaPaciente() {
           onPress={() => {
             // vibracion breve para confirmar el toque
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            Alert.alert("Próximamente", "Disponible en el Tópico 05");
+            router.push({
+              pathname: "/visita/nueva",
+              params: {pacienteId: paciente.id, nombre: paciente.nombre},
+            });
           }}
         />
       </View>
@@ -122,6 +146,20 @@ const styles = StyleSheet.create({
   },
   etiqueta: {...Tipografia.cuerpo, color: Colores.textoSecundario},
   valor: {...Tipografia.cuerpo, fontWeight: "600", color: Colores.texto},
+  seccion: {
+    ...Tipografia.subtitulo,
+    color: Colores.primarioOscuro,
+    marginTop: Espacio.s,
+  },
+  sinVisitas: {...Tipografia.cuerpo, color: Colores.textoSecundario},
+  visita: {
+    backgroundColor: Colores.tarjeta,
+    padding: Espacio.m,
+    borderRadius: Radio.m,
+    borderWidth: 1,
+    borderColor: Colores.borde,
+    gap: Espacio.xs,
+  },
   acciones: {
     padding: Espacio.m,
     backgroundColor: Colores.tarjeta,
