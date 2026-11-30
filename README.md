@@ -32,7 +32,7 @@ Pensado para trabajar al sol, cuando la pantalla casi no se ve: cada acción imp
 
 - Botones: vibración media (primario) o suave (secundario); no vibran deshabilitados ni cargando.
 - Tocar una tarjeta de paciente: vibración suave.
-- "Registrar visita": vibración de éxito junto al aviso.
+- Guardar una visita: vibración de éxito, o de error si no se pudo guardar.
 - Al aparecer un error de conexión (lista o ficha): vibración de error; "Reintentar" vibra como botón.
 - Cambiar de pestaña: vibración de selección.
 - El buscador no vibra al escribir.
@@ -48,3 +48,12 @@ EXPO_PUBLIC_API_URL=https://tu-api.onrender.com
 ```
 
 La app consume `GET /api/pacientes` (lista) y `GET /api/pacientes/:id` (ficha). Las variables `EXPO_PUBLIC_` quedan dentro de la app: nunca pongas claves secretas. Después de cambiar `.env`, reiniciar con `npx expo start -c`.
+
+## Visitas (Firebase / Firestore)
+
+Las visitas se guardan en la colección `visitas` de Firestore.
+
+1. En la [consola de Firebase](https://console.firebase.google.com) crear un proyecto, una base **Firestore** (modo producción) y registrar una app **Web**.
+2. Copiar `.env.example` a `.env` y completar los valores con la configuración de esa app web.
+3. En Firestore, pestaña **Reglas**, pegar el contenido de `firestore.rules` y publicar.
+4. Reiniciar con `npx expo start -c`.

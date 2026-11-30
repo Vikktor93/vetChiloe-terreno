@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function textoObligatorio(texto, maximo) {
+      return texto is string && texto.trim().size() > 0 && texto.size() <= maximo;
+    }
+
+    function visitaValida(v) {
+      let campos = ['pacienteId', 'pacienteNombre', 'predio', 'motivo', 'observaciones', 'fecha'];
+      return v.keys().hasAll(campos) && v.keys().hasOnly(campos)
+        && v.pacienteId is int
+        && textoObligatorio(v.pacienteNombre, 100)
+        && textoObligatorio(v.predio, 100)
+        && textoObligatorio(v.motivo, 200)
+        && v.observaciones is string && v.observaciones.size() <= 1000
+        && v.fecha == request.time;
+    }
+
+    // La app aún no tiene inicio de sesión: se puede leer y crear, nunca editar ni borrar.
+    match /visitas/{visitaId} {
+      allow read: if true;
+      allow create: if visitaValida(request.resource.data);
+    }
+  }
+}

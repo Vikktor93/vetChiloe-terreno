@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, Alert, StyleSheet } from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Boton from '@/components/Boton';
 import { obtenerPaciente } from '@/services/api';
@@ -57,8 +57,10 @@ export default function FichaPaciente() {
       <View style={[styles.acciones, { paddingBottom: insets.bottom + Espacio.m }]}>
         <Boton
           titulo="Registrar visita"
-          vibracion={vibrar.exito}
-          onPress={() => Alert.alert('Próximamente', 'Disponible en el Tópico 05')}
+          onPress={() => router.push({
+            pathname: '/visita/nueva',
+            params: { pacienteId: paciente.id, nombre: paciente.nombre },
+          })}
         />
       </View>
     </View>
