@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function textoObligatorio(valor, maximo) {
+      return valor is string && valor.trim().size() > 0 && valor.size() <= maximo;
+    }
+
+    function esVisitaValida(visita) {
+      let campos = ['pacienteId', 'pacienteNombre', 'predio', 'motivo', 'observaciones', 'fecha'];
+      return visita.keys().hasAll(campos)
+        && visita.keys().hasOnly(campos)
+        && visita.pacienteId is int && visita.pacienteId > 0
+        && textoObligatorio(visita.pacienteNombre, 80)
+        && textoObligatorio(visita.predio, 120)
+        && textoObligatorio(visita.motivo, 200)
+        && visita.observaciones is string && visita.observaciones.size() <= 1000
+        && visita.fecha == request.time;
+    }
+
+    // Solo usuarios autenticados (sesión anónima de la app) leen y crean visitas.
+    // Una visita sin predio o sin motivo se rechaza. Las visitas no se editan ni se borran.
+    match /visitas/{visitaId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && esVisitaValida(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Todo lo demás queda cerrado (no existe un `allow read, write: if true`).
+  }
+}

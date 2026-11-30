@@ -11,8 +11,9 @@ export default function RootLayout() {
 				contentStyle: { backgroundColor: Colors.background },
 			}}
 		>
-			<Stack.Screen name="index" options={{ title: 'vetChiloé Terreno' }} />
+			<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 			<Stack.Screen name="paciente/[id]" options={{ title: 'Ficha clínica' }} />
+			<Stack.Screen name="visita/nueva" options={{ title: 'Registrar visita' }} />
 		</Stack>
 	);
 }

@@ -1,10 +1,12 @@
 import Boton from '@/components/Boton';
+import TarjetaVisita from '@/components/TarjetaVisita';
 import { Colors, Spacing } from '@/constants/tema';
 import type { Paciente } from '@/data/pacientesMock';
+import { useVisitas } from '@/hooks/useVisitas';
 import { obtenerPaciente } from '@/services/api';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function FichaPaciente() {
@@ -13,6 +15,7 @@ export default function FichaPaciente() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const pacienteId = Array.isArray(id) ? id[0] : id;
+  const visitasPaciente = useVisitas(Number(pacienteId));
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -78,12 +81,30 @@ export default function FichaPaciente() {
           <Text style={styles.tituloSeccion}>Antecedentes recientes</Text>
           <Text style={styles.valor}>{paciente.diagnostico}</Text>
         </View>
+
+        <View style={styles.seccion}>
+          <Text style={styles.tituloSeccion}>Visitas registradas</Text>
+          {visitasPaciente.cargando ? (
+            <ActivityIndicator color={Colors.primary} />
+          ) : visitasPaciente.error ? (
+            <Text style={styles.textoError}>{visitasPaciente.error}</Text>
+          ) : visitasPaciente.visitas.length === 0 ? (
+            <Text style={styles.texto}>Este paciente aún no tiene visitas.</Text>
+          ) : (
+            visitasPaciente.visitas.map((visita) => (
+              <TarjetaVisita key={visita.id} visita={visita} mostrarPaciente={false} />
+            ))
+          )}
+        </View>
       </ScrollView>
 
       <SafeAreaView edges={['bottom']} style={styles.pie}>
         <Boton
           accessibilityLabel={`Registrar visita para ${paciente.nombre}`}
-          onPress={() => Alert.alert('Registrar visita', 'El formulario de registro aún no está disponible.')}
+          onPress={() => router.push({
+            pathname: '/visita/nueva',
+            params: { pacienteId: String(paciente.id), nombre: paciente.nombre },
+          })}
         >
           Registrar visita
         </Boton>
@@ -108,4 +129,5 @@ const styles = StyleSheet.create({
   pie: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, backgroundColor: Colors.surface, borderTopWidth: 1, borderTopColor: Colors.border },
   contenedorVacio: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.lg, backgroundColor: Colors.background },
   texto: { color: Colors.textSecondary, fontSize: 16, textAlign: 'center' },
+  textoError: { color: Colors.danger, fontSize: 15 },
 });
