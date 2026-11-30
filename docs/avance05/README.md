@@ -70,9 +70,11 @@ La app valida lo mismo antes de enviar (formulario), y la base lo vuelve a valid
 - [ ] Al guardar, el botón muestra que está cargando y vuelve a la ficha.
 - [ ] La visita aparece en la colección `visitas` (consola de Firebase).
 - [ ] La pestaña Visitas la muestra sin cerrar la app.
-- [ ] Una visita sin predio se rechaza (reglas de Firestore, probado en el Rules Playground).
-- [ ] Ninguna clave en GitHub y ninguna base abierta con `allow read, write: if true`.
+- [x] Una visita sin predio se rechaza: probado contra la base real, Firestore responde `permission-denied`.
+- [x] Ninguna clave en GitHub (`.env` ignorado) y ninguna base abierta con `allow read, write: if true`.
 
-## Evidencia
+## Estado de la base
 
-_Capturas pendientes: formulario, pestaña Visitas y colección `visitas` en la consola de Firebase._
+- Proyecto Firebase: `vet-terreno` · Firestore `(default)` en `southamerica-east1`, modo producción.
+- Reglas de `firestore.rules` publicadas en la consola.
+- Prueba de conexión: lectura de `visitas` permitida; visita sin predio rechazada.
