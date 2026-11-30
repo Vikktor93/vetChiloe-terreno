@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// Reglas de seguridad de vetChiloé en Terreno (Avance 05 · Camino B: Firebase).
+// Se pegan en: consola de Firebase > Firestore Database > Reglas > Publicar.
+//
+// Idea: sin API propia, estas reglas SON el backend. Todo lo que no se
+// permite aquí explícitamente queda bloqueado (Firestore niega por defecto).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Colección de visitas a predios
+    match /visitas/{visitaId} {
+
+      // Leer: el historial es visible para la app (la pestaña Visitas y la ficha).
+      // Se limita a consultas de máximo 50 documentos (igual que la app).
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+
+      // Crear: solo visitas válidas.
+      allow create: if visitaValida(request.resource.data);
+
+      // Una visita registrada es un registro clínico: no se edita ni se borra
+      // desde la app.
+      allow update, delete: if false;
+    }
+
+    // Cualquier otra colección: bloqueada.
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+
+    function textoValido(valor, minimo, maximo) {
+      return valor is string
+        && valor.trim().size() >= minimo
+        && valor.size() <= maximo;
+    }
+
+    function visitaValida(v) {
+      return v.keys().hasOnly(['pacienteId', 'pacienteNombre', 'predio', 'motivo', 'observaciones', 'fecha'])
+        && v.keys().hasAll(['pacienteId', 'pacienteNombre', 'predio', 'motivo', 'observaciones', 'fecha'])
+        && v.pacienteId is int && v.pacienteId > 0
+        && textoValido(v.pacienteNombre, 1, 120)
+        && textoValido(v.predio, 1, 120)      // sin predio/terreno: se rechaza
+        && textoValido(v.motivo, 1, 120)      // sin motivo: se rechaza
+        && textoValido(v.observaciones, 0, 500)
+        && v.fecha == request.time;           // la fecha la pone el servidor, no el teléfono
+    }
+  }
+}

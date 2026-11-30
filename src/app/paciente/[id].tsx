@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Alert, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -17,6 +17,8 @@ import Boton from '@/components/Boton';
 import Presionable from '@/components/Presionable';
 import { FichaEsqueleto } from '@/components/Esqueleto';
 import { vibrar } from '@/utils/vibrar';
+import TarjetaVisita from '@/components/TarjetaVisita';
+import { useVisitas } from '@/hooks/useVisitas';
 import { Paciente } from '@/data/pacientesMock';
 import { obtenerPaciente } from '@/services/api';
 import { formatearEdad } from '@/utils/formato';
@@ -70,6 +72,8 @@ export default function FichaPacienteScreen() {
   const insets = useSafeAreaInsets(); // antes de cualquier return
   const reducir = useReducedMotion();
   const { id } = useLocalSearchParams<{ id: string }>();
+  // Reto opcional: historial en tiempo real solo de este paciente
+  const historial = useVisitas(Number(id));
   // Guardamos el resultado junto al id al que corresponde.
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [intento, setIntento] = useState(0);
@@ -178,9 +182,12 @@ export default function FichaPacienteScreen() {
     );
   }
 
+  // Abre el formulario (Avance 05) con los datos del paciente
   const registrarVisita = () => {
-    vibrar.exito();
-    Alert.alert('Próximamente', 'Disponible en el Tópico 05');
+    router.push({
+      pathname: '/visita/nueva',
+      params: { pacienteId: String(paciente.id), nombre: paciente.nombre },
+    });
   };
 
   return (
@@ -231,6 +238,30 @@ export default function FichaPacienteScreen() {
             </View>
             <Text style={styles.diagnostico}>{paciente.diagnostico}</Text>
           </Aparecer>
+
+          {/* Historial de visitas de este paciente (se actualiza solo) */}
+          <Aparecer orden={3} style={styles.seccion}>
+            <View style={styles.seccionCabecera}>
+              <Ionicons name="time-outline" size={20} color={Colores.acento} />
+              <Text style={styles.tarjetaTitulo}>Visitas en terreno</Text>
+              {!historial.cargando && !historial.error && (
+                <Text style={styles.conteo}>{historial.visitas.length}</Text>
+              )}
+            </View>
+            {historial.cargando ? (
+              <Text style={styles.historialVacio}>Cargando visitas...</Text>
+            ) : historial.error ? (
+              <Text style={styles.historialError}>{historial.error.titulo}</Text>
+            ) : historial.visitas.length === 0 ? (
+              <Text style={styles.historialVacio}>
+                Aún no tiene visitas. Usa «Registrar visita» para agregar la primera.
+              </Text>
+            ) : (
+              historial.visitas.map((v) => (
+                <TarjetaVisita key={v.id} visita={v} mostrarPaciente={false} />
+              ))
+            )}
+          </Aparecer>
         </View>
       </Animated.ScrollView>
 
@@ -247,7 +278,7 @@ export default function FichaPacienteScreen() {
 
       {/* Acción principal fija abajo: zona del pulgar */}
       <Aparecer
-        orden={3}
+        orden={4}
         desde={24}
         style={[styles.acciones, { paddingBottom: insets.bottom + Espacio.m }]}>
         <Boton
@@ -334,6 +365,19 @@ const styles = StyleSheet.create({
   },
   tarjetaCabecera: { flexDirection: 'row', alignItems: 'center', gap: Espacio.s },
   tarjetaTitulo: { ...Tipografia.etiqueta, fontWeight: '700', color: Colores.textoSecundario, textTransform: 'uppercase', letterSpacing: 0.5 },
+  seccion: { gap: Espacio.s, marginTop: Espacio.s },
+  seccionCabecera: { flexDirection: 'row', alignItems: 'center', gap: Espacio.s },
+  conteo: {
+    ...Tipografia.etiqueta,
+    fontWeight: '700',
+    color: Colores.acento,
+    paddingHorizontal: Espacio.s,
+    borderRadius: Radio.completo,
+    backgroundColor: Colores.acentoSuave,
+    overflow: 'hidden',
+  },
+  historialVacio: { ...Tipografia.etiqueta, color: Colores.textoSecundario },
+  historialError: { ...Tipografia.etiqueta, color: Colores.alerta },
   diagnostico: { ...Tipografia.cuerpo, color: Colores.texto, lineHeight: 24 },
   acciones: {
     padding: Espacio.m,

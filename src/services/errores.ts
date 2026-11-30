@@ -8,7 +8,8 @@ export type TipoError =
   | 'servidor'       // la API respondió 5xx: falló adentro (base de datos, código)
   | 'no-encontrado'  // 404: el recurso no existe
   | 'respuesta'      // la API respondió algo que no es JSON válido
-  | 'configuracion'  // falta la URL en .env
+  | 'configuracion'  // falta la URL o las claves en .env
+  | 'permiso'        // las reglas de Firestore rechazaron la operación
   | 'desconocido';
 
 export class ErrorApi extends Error {
@@ -51,7 +52,11 @@ const TEXTOS: Record<TipoError, { titulo: string; mensaje: string }> = {
   },
   configuracion: {
     titulo: 'Falta configurar la app',
-    mensaje: 'No hay una dirección de API configurada. Revisa EXPO_PUBLIC_API_URL en el archivo .env.',
+    mensaje: 'Faltan datos de conexión en el archivo .env (dirección de la API o claves de Firebase).',
+  },
+  permiso: {
+    titulo: 'Datos no permitidos',
+    mensaje: 'La base de datos rechazó la operación: revisa que todos los campos obligatorios estén completos.',
   },
   desconocido: {
     titulo: 'Algo salió mal',

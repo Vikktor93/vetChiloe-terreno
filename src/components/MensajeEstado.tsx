@@ -26,6 +26,7 @@ const ESTILO: Record<TipoEstado, { icono: Icono; color: string; fondo: string }>
   servidor: { icono: 'server-outline', color: Colores.alerta, fondo: 'rgba(255, 77, 109, 0.12)' },
   'no-encontrado': { icono: 'help-circle-outline', color: Colores.acento, fondo: Colores.acentoSuave },
   respuesta: { icono: 'code-slash-outline', color: Colores.alerta, fondo: 'rgba(255, 77, 109, 0.12)' },
+  permiso: { icono: 'lock-closed-outline', color: Colores.alerta, fondo: 'rgba(255, 77, 109, 0.12)' },
   configuracion: { icono: 'construct-outline', color: Colores.alerta, fondo: 'rgba(255, 77, 109, 0.12)' },
   desconocido: { icono: 'alert-circle-outline', color: Colores.alerta, fondo: 'rgba(255, 77, 109, 0.12)' },
   vacio: { icono: 'paw-outline', color: Colores.acento, fondo: Colores.acentoSuave },

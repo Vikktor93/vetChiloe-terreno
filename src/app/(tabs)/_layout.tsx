@@ -32,6 +32,7 @@ export default function TabsLayout() {
         name="visitas"
         options={{
           title: 'Visitas',
+          headerShown: false, // encabezado propio con indicador "en tiempo real"
           tabBarIcon: ({ color, size }) => <Ionicons name="clipboard" size={size} color={color as string} />,
         }}
       />

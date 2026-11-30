@@ -15,6 +15,7 @@ export const Colores = {
   textoSecundario: '#A0A0AB', // Subtítulos y etiquetas (6,9:1 sobre tarjeta)
   textoSobrePrimario: '#FFFFFF',
   alerta: '#FF4D6D',          // Errores
+  enVivo: '#3DDC97',          // Indicador de "tiempo real" (verde: conectado)
   // Estados interactivos (hover con puntero / presionado)
   primarioActivo: '#E8378F',  // Botón primario bajo el dedo o el puntero
   tarjetaActiva: '#1F1A26',   // Tarjeta bajo el dedo o el puntero
