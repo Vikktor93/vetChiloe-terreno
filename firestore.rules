@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /visitas/{id} {
+      allow get, list: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasAll([
+          'pacienteId',
+          'paciente',
+          'especie',
+          'fechaVisita',
+          'hora',
+          'direccion',
+          'predio',
+          'motivo',
+          'primeraVisita',
+          'notas',
+          'estado',
+          'duracion',
+          'fecha',
+          'ownerUid'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'pacienteId',
+          'paciente',
+          'especie',
+          'fechaVisita',
+          'hora',
+          'direccion',
+          'predio',
+          'motivo',
+          'primeraVisita',
+          'notas',
+          'estado',
+          'duracion',
+          'fecha',
+          'ownerUid'
+        ])
+        && request.resource.data.pacienteId is string
+        && request.resource.data.pacienteId.size() > 0
+        && request.resource.data.paciente is string
+        && request.resource.data.paciente.size() > 0
+        && request.resource.data.especie is string
+        && request.resource.data.especie.size() > 0
+        && request.resource.data.fechaVisita is timestamp
+        && request.resource.data.hora is string
+        && request.resource.data.direccion is string
+        && request.resource.data.direccion == request.resource.data.predio
+        && request.resource.data.predio is string
+        && request.resource.data.predio.matches('.*\\S.*')
+        && request.resource.data.predio.size() <= 300
+        && request.resource.data.motivo is string
+        && request.resource.data.motivo.matches('.*\\S.*')
+        && request.resource.data.motivo.size() <= 200
+        && request.resource.data.primeraVisita is bool
+        && request.resource.data.notas is string
+        && request.resource.data.estado in [
+          'Pendiente',
+          'En curso',
+          'Realizada',
+          'Cancelada'
+        ]
+        && request.resource.data.duracion is string
+        && request.resource.data.fecha == request.time
+        && request.resource.data.ownerUid is string;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

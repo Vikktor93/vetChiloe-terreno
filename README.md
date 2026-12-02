@@ -61,6 +61,20 @@ Prototipo móvil para el veterinario o veterinaria de **vetChiloé** que visita 
 
 Este es el proyecto de la **Unidad II** de _Tecnología Web y Móvil_ de la carrera de Ingeniería Civil en Informática de la Universidad de Los Lagos, y continúa el sistema web **vetChiloé** de la Unidad I: **un mismo backend y dos clientes**, web y móvil.
 
+## Reglas de Firebase
+
+Las reglas de Firestore están en [`firestore.rules`](./firestore.rules), con los índices de consultas en [`firestore.indexes.json`](./firestore.indexes.json). Antes de usar la app:
+
+1. Crea la base Cloud Firestore `(default)` en el proyecto configurado en `.env`.
+2. En Firebase Authentication, habilita el proveedor **Anónimo**.
+3. Publica reglas e índices:
+
+```bash
+npx firebase-tools deploy --only firestore --project <id-del-proyecto>
+```
+
+La app inicia una sesión anónima persistente, sin agregar pantallas de inicio de sesión. Cada usuario solo puede leer sus propias visitas y crear documentos con predio, motivo y tipos válidos. No se permiten actualizaciones ni eliminaciones y las demás rutas de Firestore quedan denegadas. No publiques claves privadas ni cuentas de servicio; los valores `EXPO_PUBLIC_FIREBASE_*` son configuración cliente y no sustituyen las reglas de seguridad.
+
 ```mermaid
 flowchart LR
   W["vetChiloé web<br/>(React + Vite)"] --> API["API REST<br/>(Express en Render)"]
