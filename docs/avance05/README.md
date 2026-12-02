@@ -68,7 +68,7 @@ La app valida lo mismo antes de enviar (formulario), y la base lo vuelve a valid
 
 - [ ] El formulario no deja guardar sin predio ni motivo.
 - [ ] Al guardar, el botón muestra que está cargando y vuelve a la ficha.
-- [ ] La visita aparece en la colección `visitas` (consola de Firebase).
+- [x] La visita aparece en la colección `visitas` (consola de Firebase).
 - [ ] La pestaña Visitas la muestra sin cerrar la app.
 - [x] Una visita sin predio se rechaza: probado contra la base real, Firestore responde `permission-denied`.
 - [x] Ninguna clave en GitHub (`.env` ignorado) y ninguna base abierta con `allow read, write: if true`.
@@ -86,3 +86,7 @@ Capturas tomadas en la vista web de la app (Expo, tamaño de teléfono), guardan
 | Formulario | Pestaña Visitas |
 |:---:|:---:|
 | <img src="formulario-visita.jpg" alt="Formulario de nueva visita completado" width="280" /> | <img src="pestana-visitas.jpg" alt="Pestaña Visitas con la visita guardada en tiempo real" width="280" /> |
+
+### Colección `visitas` en la consola de Firebase
+
+<img src="coleccion-firebase.png" alt="Documento de la colección visitas en la consola de Firebase" width="800" />
