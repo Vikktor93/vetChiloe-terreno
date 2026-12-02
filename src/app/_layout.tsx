@@ -7,9 +7,11 @@ export default function RootLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: Colores.primario },
         headerTintColor: Colores.tarjeta,
-      }}>
+      }}
+    >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="paciente/[id]" options={{ title: 'Ficha' }} />
+      <Stack.Screen name="visita/nueva" options={{ title: 'Registrar visita' }} />
     </Stack>
   );
 }

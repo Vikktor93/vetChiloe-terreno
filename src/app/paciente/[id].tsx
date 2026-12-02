@@ -1,16 +1,17 @@
-import { useState, useEffect } from 'react';
-import { View, Text, Image, ScrollView, ActivityIndicator, Alert, StyleSheet } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Boton from '@/components/Boton';
-import { obtenerPaciente, Paciente } from '@/services/api';
 import { Colores, Espacio, Tipografia } from '@/constants/tema';
+import { obtenerPaciente, Paciente } from '@/services/api';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function FichaPaciente() {
   const insets = useSafeAreaInsets(); // antes de cualquier return
   const { id } = useLocalSearchParams<{ id: string }>();
   const [paciente, setPaciente] = useState<Paciente | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     let activo = true;
@@ -40,16 +41,24 @@ export default function FichaPaciente() {
         <Image source={{ uri: paciente.foto }} style={styles.foto} />
         <Text style={styles.nombre}>{paciente.nombre}</Text>
         <Text style={styles.texto}>
-          {paciente.especie} · {paciente.edad} años
+          {paciente.especie} · {String(paciente.edad).includes('años') ? paciente.edad : `${paciente.edad} años`}
         </Text>
         <Text style={styles.etiqueta}>N° {paciente.numero_atencion}</Text>
       </ScrollView>
 
       <View style={[styles.acciones, { paddingBottom: insets.bottom + Espacio.m }]}>
         <Boton
-          titulo="Registrar visita"
-          onPress={() => Alert.alert('Próximamente', 'Disponible en el Tópico 05')}
-        />
+        titulo="Registrar visita"
+        onPress={() =>
+          router.push({
+            pathname: '/visita/nueva',
+            params: {
+              pacienteId: String(paciente.id),
+              nombre: paciente.nombre,
+        },
+    })
+  }
+/>
       </View>
     </View>
   );
