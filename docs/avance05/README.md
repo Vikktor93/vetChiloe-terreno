@@ -78,3 +78,11 @@ La app valida lo mismo antes de enviar (formulario), y la base lo vuelve a valid
 - Proyecto Firebase: `vet-terreno` · Firestore `(default)` en `southamerica-east1`, modo producción.
 - Reglas de `firestore.rules` publicadas en la consola.
 - Prueba de conexión: lectura de `visitas` permitida; visita sin predio rechazada.
+
+## Evidencia
+
+Capturas tomadas en la vista web de la app (Expo, tamaño de teléfono), guardando en la base real `vet-terreno`.
+
+| Formulario | Pestaña Visitas |
+|:---:|:---:|
+| <img src="formulario-visita.jpg" alt="Formulario de nueva visita completado" width="280" /> | <img src="pestana-visitas.jpg" alt="Pestaña Visitas con la visita guardada en tiempo real" width="280" /> |
