@@ -10,17 +10,16 @@ import {
 import { obtenerPaciente } from '@/services/api';
 import { Paciente } from '@/types/paciente';
 
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  View,
+  View
 } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -89,9 +88,7 @@ export default function FichaPaciente() {
           style={styles.botonReintentar}
           onPress={cargarPaciente}
         >
-          <Text style={styles.textoBoton}>
-            Reintentar
-          </Text>
+          <Text style={styles.textoBoton}>Reintentar</Text>
         </Pressable>
       </View>
     );
@@ -129,9 +126,7 @@ export default function FichaPaciente() {
           </View>
         )}
 
-        <Text style={styles.nombre}>
-          {paciente.nombre}
-        </Text>
+        <Text style={styles.nombre}>{paciente.nombre}</Text>
 
         {datos.map((dato) => (
           <View
@@ -140,13 +135,8 @@ export default function FichaPaciente() {
             accessible
             accessibilityLabel={`${dato.etiqueta}: ${dato.valor}`}
           >
-            <Text style={styles.etiqueta}>
-              {dato.etiqueta}
-            </Text>
-
-            <Text style={styles.valor}>
-              {dato.valor}
-            </Text>
+            <Text style={styles.etiqueta}>{dato.etiqueta}</Text>
+            <Text style={styles.valor}>{dato.valor}</Text>
           </View>
         ))}
       </ScrollView>
@@ -160,10 +150,13 @@ export default function FichaPaciente() {
         <Boton
           titulo="Registrar visita"
           onPress={() =>
-            Alert.alert(
-              'Próximamente',
-              'Disponible en el Tópico 05'
-            )
+            router.push({
+              pathname: '/visita/nueva',
+              params: {
+                pacienteId: String(paciente.id),
+                nombre: paciente.nombre,
+              },
+            })
           }
         />
       </View>
