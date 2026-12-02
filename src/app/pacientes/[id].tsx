@@ -4,17 +4,20 @@ import {
   ScrollView,
   Text,
   Image,
-  Alert,
   ActivityIndicator,
   StyleSheet,
 } from "react-native";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Haptics from "expo-haptics";
 import Boton from "@/components/Boton";
+import TarjetaVisita from "@/components/TarjetaVisita";
 import { obtenerPaciente } from "@/services/api";
+import { firebaseConfigurado } from "@/services/firebase";
+import { escucharVisitas } from "@/services/visitas";
 import type { Paciente } from "@/types/paciente";
+import type { Visita } from "@/types/visita";
 import {
   Colores,
   Espacio,
@@ -29,6 +32,29 @@ export default function FichaPaciente() {
   const [paciente, setPaciente] = useState<Paciente | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
+  const [visitas, setVisitas] = useState<Visita[] | null>(null);
+  const pacienteId = paciente?.id;
+
+  useEffect(() => {
+    if (pacienteId === undefined || !firebaseConfigurado) return;
+
+    let activo = true;
+
+    const cancelar = escucharVisitas(
+      (lista) => {
+        if (activo) setVisitas(lista);
+      },
+      () => {
+        if (activo) setVisitas([]);
+      },
+      pacienteId,
+    );
+
+    return () => {
+      activo = false;
+      cancelar();
+    };
+  }, [pacienteId]);
 
   useEffect(() => {
     let activo = true;
@@ -81,7 +107,10 @@ export default function FichaPaciente() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch((error) =>
       console.warn("Haptics no disponible:", error),
     );
-    Alert.alert("Próximamente", "Disponible en el Tópico 05");
+    router.push({
+      pathname: "/visita/nueva",
+      params: { pacienteId: paciente.id, nombre: paciente.nombre },
+    });
   };
 
   return (
@@ -111,6 +140,18 @@ export default function FichaPaciente() {
             <Text style={styles.valor}>{valor}</Text>
           </View>
         ))}
+        {visitas !== null ? (
+          <View style={styles.visitas}>
+            <Text style={styles.seccion}>Visitas de este paciente</Text>
+            {visitas.length === 0 ? (
+              <Text style={styles.vacio}>Todavía no registra visitas.</Text>
+            ) : (
+              visitas.map((visita) => (
+                <TarjetaVisita key={visita.id} visita={visita} />
+              ))
+            )}
+          </View>
+        ) : null}
       </ScrollView>
       <View
         style={[styles.acciones, { paddingBottom: insets.bottom + Espacio.m }]}
@@ -154,6 +195,12 @@ const styles = StyleSheet.create({
   },
   etiqueta: { ...Tipografia.etiqueta, color: Colores.textoSecundario },
   valor: { ...Tipografia.cuerpoFuerte, color: Colores.texto },
+  visitas: { gap: Espacio.s },
+  seccion: {
+    ...Tipografia.subtitulo,
+    color: Colores.primario,
+    marginTop: Espacio.s,
+  },
   acciones: {
     padding: Espacio.m,
     backgroundColor: Colores.tarjeta,
