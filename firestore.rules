@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function textoObligatorio(valor, maximo) {
+      return valor is string && valor.trim().size() > 0 && valor.size() <= maximo;
+    }
+
+    function visitaValida(v) {
+      return v.keys().hasAll(['pacienteId', 'pacienteNombre', 'predio', 'motivo', 'observaciones', 'fecha'])
+        && v.keys().hasOnly(['pacienteId', 'pacienteNombre', 'predio', 'motivo', 'observaciones', 'fecha'])
+        && v.pacienteId is int && v.pacienteId > 0
+        && textoObligatorio(v.pacienteNombre, 120)
+        && textoObligatorio(v.predio, 120)
+        && textoObligatorio(v.motivo, 200)
+        && v.observaciones is string && v.observaciones.size() <= 500
+        && v.fecha == request.time;
+    }
+
+    match /visitas/{visitaId} {
+      allow get, list: if request.auth != null;
+      allow create: if request.auth != null && visitaValida(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}
