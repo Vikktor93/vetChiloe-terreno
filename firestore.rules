@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /visitas/{id} {
+      allow read: if true;
+      // Una visita sin predio o motivo se rechaza.
+      allow create: if request.resource.data.keys().hasOnly(
+                         ['pacienteId', 'pacienteNombre', 'predio', 'motivo', 'observaciones', 'fecha'])
+                    && request.resource.data.pacienteId is number
+                    && request.resource.data.pacienteNombre is string
+                    && request.resource.data.predio is string
+                    && request.resource.data.predio.size() > 0
+                    && request.resource.data.predio.size() <= 120
+                    && request.resource.data.motivo is string
+                    && request.resource.data.motivo.size() > 0
+                    && request.resource.data.motivo.size() <= 200
+                    && request.resource.data.observaciones is string
+                    && request.resource.data.fecha == request.time;
+      allow update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -2,7 +2,6 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -138,7 +137,12 @@ export default function FichaPaciente() {
           titulo="Registrar visita"
           vibracion="exito"
           accessibilityHint={`Registra una visita de ${paciente.nombre}`}
-          onPress={() => Alert.alert('Próximamente', 'Disponible en el Tópico 05')}
+          onPress={() =>
+            router.push({
+              pathname: '/visita/nueva',
+              params: { pacienteId: paciente.id, nombre: paciente.nombre },
+            })
+          }
         />
       </Animated.View>
     </View>

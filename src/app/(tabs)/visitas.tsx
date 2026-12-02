@@ -1,38 +1,50 @@
-import { StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { useEffect, useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { Colores, Espacio, Tipografia } from '@/constants/tema';
+import { Colores, Espacio, Radio, Tipografia } from '@/constants/tema';
+import { escucharVisitas, type Visita } from '@/services/visitas';
 
 export default function Visitas() {
+  const [visitas, setVisitas] = useState<Visita[]>([]);
+  const [error, setError] = useState(false);
+
+  useEffect(() => escucharVisitas(setVisitas, undefined, () => setError(true)), []);
+
   return (
-    <View style={styles.contenedor}>
-      <Ionicons
-        name="map-outline"
-        size={64}
-        color={Colores.primario}
-        accessibilityLabel="Icono de mapa"
-      />
-      <Text style={styles.titulo} accessibilityRole="header">Visitas a predios</Text>
-      <Text style={styles.texto}>Disponible en el Tópico 05</Text>
-    </View>
+    <FlatList
+      style={styles.lista}
+      contentContainerStyle={styles.contenido}
+      data={visitas}
+      keyExtractor={(v) => v.id}
+      renderItem={({ item }) => (
+        <View style={styles.tarjeta}>
+          <Text style={styles.titulo}>
+            {item.pacienteNombre} - {item.motivo}
+          </Text>
+          <Text style={styles.texto}>{item.predio}</Text>
+          <Text style={styles.fecha}>{item.fecha?.toLocaleString('es-CL')}</Text>
+        </View>
+      )}
+      ListEmptyComponent={
+        <Text style={styles.vacio}>
+          {error ? 'No se pudieron cargar las visitas. Revisa tu conexión.' : 'Aún no hay visitas.'}
+        </Text>
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  contenedor: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Espacio.s,
-    padding: Espacio.l,
-    backgroundColor: Colores.fondo,
+  lista: { flex: 1, backgroundColor: Colores.fondo },
+  contenido: { padding: Espacio.m, gap: Espacio.s },
+  tarjeta: {
+    backgroundColor: Colores.tarjeta,
+    padding: Espacio.m,
+    borderRadius: Radio.m,
+    gap: Espacio.xs,
   },
-  titulo: {
-    ...Tipografia.titulo,
-    color: Colores.texto,
-  },
-  texto: {
-    ...Tipografia.cuerpo,
-    color: Colores.textoSecundario,
-  },
+  titulo: { ...Tipografia.subtitulo, color: Colores.primario },
+  texto: { ...Tipografia.cuerpo, color: Colores.texto },
+  fecha: { ...Tipografia.etiqueta, color: Colores.textoSecundario },
+  vacio: { ...Tipografia.cuerpo, color: Colores.textoSecundario, textAlign: 'center', marginTop: Espacio.xl },
 });

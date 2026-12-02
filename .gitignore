@@ -43,3 +43,5 @@ yarn-error.*
 #LLM
 AGENTS.md
 .claude/
+# local env (claves)
+.env
