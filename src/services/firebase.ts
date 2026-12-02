@@ -4,7 +4,6 @@ import {
   type FirebaseApp,
 } from "firebase/app";
 import {
-  getAuth,
   initializeAuth,
   signInAnonymously,
   type Auth,
@@ -31,15 +30,7 @@ const app: FirebaseApp | null = firebaseConfigurado
   ? (getApps()[0] ?? initializeApp(configuracion))
   : null;
 
-function crearAuth(instancia: FirebaseApp): Auth {
-  try {
-    return initializeAuth(instancia);
-  } catch {
-    return getAuth(instancia);
-  }
-}
-
-const auth: Auth | null = app ? crearAuth(app) : null;
+const auth: Auth | null = app ? initializeAuth(app) : null;
 const db: Firestore | null = app ? getFirestore(app) : null;
 
 let sesion: Promise<void> | null = null;

@@ -85,6 +85,7 @@ export default function NuevaVisita() {
             placeholderTextColor={Colores.textoSecundario}
             accessibilityLabel="Predio"
             editable={!guardando}
+            maxLength={120}
             returnKeyType="next"
           />
         </View>
@@ -99,6 +100,7 @@ export default function NuevaVisita() {
             placeholderTextColor={Colores.textoSecundario}
             accessibilityLabel="Motivo"
             editable={!guardando}
+            maxLength={200}
             returnKeyType="next"
           />
         </View>
@@ -113,6 +115,7 @@ export default function NuevaVisita() {
             placeholderTextColor={Colores.textoSecundario}
             accessibilityLabel="Observaciones"
             editable={!guardando}
+            maxLength={500}
             multiline
             textAlignVertical="top"
           />

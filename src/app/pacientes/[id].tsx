@@ -33,6 +33,7 @@ export default function FichaPaciente() {
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
   const [visitas, setVisitas] = useState<Visita[] | null>(null);
+  const [errorVisitas, setErrorVisitas] = useState<string | null>(null);
   const pacienteId = paciente?.id;
 
   useEffect(() => {
@@ -42,10 +43,14 @@ export default function FichaPaciente() {
 
     const cancelar = escucharVisitas(
       (lista) => {
-        if (activo) setVisitas(lista);
+        if (!activo) return;
+        setVisitas(lista);
+        setErrorVisitas(null);
       },
-      () => {
-        if (activo) setVisitas([]);
+      (mensaje) => {
+        if (!activo) return;
+        setVisitas(null);
+        setErrorVisitas(mensaje);
       },
       pacienteId,
     );
@@ -140,7 +145,10 @@ export default function FichaPaciente() {
             <Text style={styles.valor}>{valor}</Text>
           </View>
         ))}
-        {visitas !== null ? (
+        {errorVisitas !== null ? (
+          <Text style={styles.vacio}>{errorVisitas}</Text>
+        ) : null}
+        {errorVisitas === null && visitas !== null ? (
           <View style={styles.visitas}>
             <Text style={styles.seccion}>Visitas de este paciente</Text>
             {visitas.length === 0 ? (
