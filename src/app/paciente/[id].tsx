@@ -16,6 +16,7 @@ import FotoPaciente from '@/components/FotoPaciente';
 import { Colores, Duracion, Espacio, Radio, Tipografia } from '@/constants/tema';
 import { useDemora } from '@/hooks/useDemora';
 import { aErrorApi, type ErrorApi, obtenerPaciente } from '@/services/api';
+import { escucharVisitas, type Visita } from '@/services/visitas';
 import { formatearEdad, type Paciente } from '@/types/paciente';
 import { mensajeDeError } from '@/utils/mensajesError';
 import { vibrar } from '@/utils/vibrar';
@@ -27,6 +28,10 @@ export default function FichaPaciente() {
   const [error, setError] = useState<ErrorApi | null>(null);
   const [intento, setIntento] = useState(0);
   const demorado = useDemora(!paciente && !error);
+  const [visitas, setVisitas] = useState<Visita[]>([]);
+
+  // Reto: solo las visitas de este paciente, en tiempo real.
+  useEffect(() => escucharVisitas(setVisitas, Number(id)), [id]);
 
   useEffect(() => {
     let activo = true; // evita actualizar si se sale de la pantalla antes de la respuesta
@@ -128,6 +133,20 @@ export default function FichaPaciente() {
             <Text style={styles.valor}>{valor}</Text>
           </Animated.View>
         ))}
+        <Text style={styles.cargando} accessibilityRole="header">
+          Visitas de {paciente.nombre}
+        </Text>
+        {visitas.length === 0 ? (
+          <Text style={styles.cargandoTexto}>Aún no hay visitas.</Text>
+        ) : (
+          visitas.map((v) => (
+            <View key={v.id} style={styles.visita} accessible>
+              <Text style={styles.motivo}>{v.motivo}</Text>
+              <Text style={styles.etiqueta}>{v.predio}</Text>
+              <Text style={styles.etiqueta}>{v.fecha?.toLocaleString('es-CL')}</Text>
+            </View>
+          ))
+        )}
       </ScrollView>
       <Animated.View
         entering={SlideInDown.duration(Duracion.normal)}
@@ -185,6 +204,17 @@ const styles = StyleSheet.create({
     ...Tipografia.cuerpo,
     flexShrink: 1,
     marginLeft: Espacio.m,
+    color: Colores.texto,
+    fontWeight: '600',
+  },
+  visita: {
+    backgroundColor: Colores.tarjeta,
+    padding: Espacio.m,
+    borderRadius: Radio.m,
+    gap: Espacio.xs,
+  },
+  motivo: {
+    ...Tipografia.cuerpo,
     color: Colores.texto,
     fontWeight: '600',
   },
