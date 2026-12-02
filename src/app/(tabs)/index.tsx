@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import TarjetaPaciente from "@/components/TarjetaPaciente";
 import Boton from "@/components/Boton";
 import { usePacientes } from "@/hooks/usePacientes";
@@ -20,12 +21,21 @@ import {
 
 export default function Pacientes() {
   const [busqueda, setBusqueda] = useState("");
+  const [enfocado, setEnfocado] = useState(false);
   const { pacientes, cargando, error, recargar } = usePacientes();
 
   const termino = busqueda.trim().toLowerCase();
-  const filtrados = pacientes.filter((p) =>
-    p.nombre.toLowerCase().includes(termino),
+  const filtrados = pacientes.filter(
+    (p) =>
+      p.nombre.toLowerCase().includes(termino) ||
+      p.numero_atencion.toLowerCase().includes(termino),
   );
+
+  const total = pacientes.length;
+  const etiqueta = total === 1 ? "paciente" : "pacientes";
+  const resumen = termino
+    ? `${filtrados.length} de ${total} ${etiqueta}`
+    : `${total} ${etiqueta}`;
 
   if (cargando && pacientes.length === 0) {
     return (
@@ -51,14 +61,24 @@ export default function Pacientes() {
 
   return (
     <View style={styles.contenedor}>
-      <TextInput
-        style={styles.buscador}
-        placeholder="Buscar paciente…"
-        placeholderTextColor={Colores.textoSecundario}
-        accessibilityLabel="Buscar paciente por nombre"
-        value={busqueda}
-        onChangeText={setBusqueda}
-      />
+      <View style={[styles.campo, enfocado && styles.campoEnfocado]}>
+        <Ionicons
+          name="search"
+          size={18}
+          color={Colores.textoSecundario}
+          aria-hidden
+        />
+        <TextInput
+          style={styles.buscador}
+          placeholder="Buscar por nombre o N° de atención"
+          placeholderTextColor={Colores.textoSecundario}
+          accessibilityLabel="Buscar paciente por nombre o número de atención"
+          value={busqueda}
+          onChangeText={setBusqueda}
+          onFocus={() => setEnfocado(true)}
+          onBlur={() => setEnfocado(false)}
+        />
+      </View>
       {error !== null && (
         <View style={styles.banda}>
           <Text style={styles.error}>{error}</Text>
@@ -69,12 +89,22 @@ export default function Pacientes() {
         data={filtrados}
         keyExtractor={(p) => p.id.toString()}
         renderItem={({ item }) => <TarjetaPaciente paciente={item} />}
-        contentContainerStyle={styles.lista}
+        contentContainerStyle={
+          filtrados.length > 0 ? styles.lista : styles.sinFilas
+        }
         refreshing={cargando}
         onRefresh={recargar}
+        keyboardShouldPersistTaps="handled"
+        ListFooterComponent={
+          filtrados.length > 0 ? (
+            <Text style={styles.resumen}>{resumen}</Text>
+          ) : undefined
+        }
         ListEmptyComponent={
           <Text style={styles.aviso}>
-            {termino ? "Sin resultados" : "No hay pacientes"}
+            {termino
+              ? `Sin resultados para «${busqueda.trim()}»`
+              : "No hay pacientes"}
           </Text>
         }
       />
@@ -92,18 +122,40 @@ const styles = StyleSheet.create({
     padding: Espacio.m,
     backgroundColor: Colores.fondo,
   },
-  buscador: {
-    ...Tipografia.cuerpo,
+  campo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Espacio.s,
     minHeight: TAMANO_TACTIL,
     backgroundColor: Colores.tarjeta,
     borderRadius: Radio.m,
     borderWidth: 1,
     borderColor: Colores.borde,
-    color: Colores.texto,
-    paddingHorizontal: Espacio.m,
+    paddingHorizontal: Espacio.m - Espacio.xs,
     marginBottom: Espacio.m,
   },
+  campoEnfocado: {
+    borderColor: Colores.primario,
+    outlineColor: Colores.primario,
+    outlineStyle: "solid",
+    outlineWidth: 2,
+  },
+  buscador: {
+    ...Tipografia.cuerpo,
+    flex: 1,
+    minHeight: TAMANO_TACTIL,
+    color: Colores.texto,
+    outlineStyle: "solid",
+    outlineWidth: 0,
+  },
+  resumen: {
+    ...Tipografia.etiqueta,
+    textAlign: "center",
+    color: Colores.textoSecundario,
+    paddingVertical: Espacio.s,
+  },
   lista: { gap: Espacio.m },
+  sinFilas: { paddingVertical: Espacio.xl, paddingHorizontal: Espacio.m },
   banda: { gap: Espacio.s, marginBottom: Espacio.m },
   aviso: {
     ...Tipografia.cuerpo,

@@ -6,4 +6,5 @@ export type Paciente = {
   edad: number;
   diagnostico: string;
   foto: string | null;
+  ultima_visita?: string | null;
 };
