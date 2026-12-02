@@ -10,6 +10,7 @@ import {
   where,
 } from "firebase/firestore";
 import type { User } from "firebase/auth";
+import { mensajeErrorFirebase } from "./firebaseErrors";
 import { asegurarSesionFirebase, db } from "./firebaseconfig";
 
 export interface NuevaVisita {
@@ -96,16 +97,14 @@ export function escucharVisitas(
         },
         (error) => {
           console.error("No se pudieron escuchar las visitas de Firebase.", error);
-          alError?.(error);
+          alError?.(new Error(mensajeErrorFirebase(error)));
         },
       );
     })
     .catch((error: unknown) => {
       console.error("No se pudo iniciar la sesión de Firebase.", error);
       alError?.(
-        error instanceof Error
-          ? error
-          : new Error("No se pudo iniciar la sesión de Firebase."),
+        new Error(mensajeErrorFirebase(error)),
       );
     });
 

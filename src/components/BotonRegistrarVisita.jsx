@@ -30,6 +30,7 @@ import {
   typography,
 } from "../constants/tema";
 import { usePacientes } from "../hooks/usePaciente";
+import { mensajeErrorFirebase } from "../services/firebaseErrors";
 import { registrarVisita } from "../services/visitas";
 
 const motivos = ["Control", "Vacuna", "Urgencia", "Desparasitación", "Otro"];
@@ -103,11 +104,7 @@ export default function BotonRegistrarVisita({
       setVisible(false);
     } catch (error) {
       console.error("No se pudo registrar la visita en Firebase.", error);
-      setErrorRegistro(
-        error instanceof Error
-          ? error.message
-          : "No se pudo guardar la visita. Inténtalo nuevamente.",
-      );
+      setErrorRegistro(mensajeErrorFirebase(error));
     } finally {
       setGuardando(false);
     }
