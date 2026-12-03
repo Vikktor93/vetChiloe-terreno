@@ -1,6 +1,6 @@
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import { Link } from 'expo-router';
-import { Paciente } from '@/data/pacientesMock';
+import { Paciente } from '@/types/paciente';
 import {
   Colores,
   Espaciado,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ScrollView,
   View,
@@ -6,12 +6,9 @@ import {
   Image,
   ActivityIndicator,
   StyleSheet,
-  Animated,
 } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { obtenerPaciente } from '@/services/api';
 import { Paciente } from '@/types/paciente';
 import {
@@ -24,13 +21,12 @@ import {
 import Boton from '@/components/Boton';
 
 export default function FichaPaciente() {
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
 
   const [paciente, setPaciente] = useState<Paciente | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [visitaIniciada, setVisitaIniciada] = useState(false);
-  const animacionToast = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     let activo = true;
@@ -68,26 +64,6 @@ export default function FichaPaciente() {
     );
   }
 
-  const registrarVisita = async () => {
-    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setVisitaIniciada(true);
-
-    Animated.spring(animacionToast, {
-      toValue: 1,
-      useNativeDriver: true,
-      friction: 7,
-      tension: 60,
-    }).start();
-
-    setTimeout(() => {
-      Animated.timing(animacionToast, {
-        toValue: 0,
-        duration: 250,
-        useNativeDriver: true,
-      }).start(() => setVisitaIniciada(false));
-    }, 3200);
-  };
-
   return (
     <View style={styles.pantalla}>
       <Stack.Screen options={{ title: paciente.nombre }} />
@@ -113,46 +89,6 @@ export default function FichaPaciente() {
         ))}
       </ScrollView>
 
-      {visitaIniciada && (
-        <Animated.View
-          accessibilityLiveRegion="polite"
-          style={[
-            styles.toast,
-            {
-              opacity: animacionToast,
-              transform: [
-                {
-                  translateY: animacionToast.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [24, 0],
-                  }),
-                },
-                {
-                  scale: animacionToast.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0.95, 1],
-                  }),
-                },
-              ],
-            },
-          ]}
-        >
-          <View style={styles.toastIcono}>
-            <Ionicons
-              name="checkmark-circle"
-              size={Tamanos.iconoToast}
-              color={Colores.blanco}
-            />
-          </View>
-          <View style={styles.toastTextos}>
-            <Text style={styles.toastTitulo}>¡Visita iniciada!</Text>
-            <Text style={styles.toastSubtitulo}>
-              Atendiendo en terreno a {paciente.nombre}
-            </Text>
-          </View>
-        </Animated.View>
-      )}
-
       <View
         style={[
           styles.zonaPulgar,
@@ -162,7 +98,15 @@ export default function FichaPaciente() {
         <Boton
           titulo="Registrar visita"
           icono="clipboard-outline"
-          onPress={registrarVisita}
+          onPress={() =>
+            router.push({
+              pathname: '/visita/nueva',
+              params: {
+                pacienteId: String(paciente.id),
+                nombre: paciente.nombre,
+              },
+            })
+          }
           accessibilityLabel={`Registrar visita para ${paciente.nombre}`}
         />
       </View>
@@ -201,7 +145,8 @@ const styles = StyleSheet.create({
   fila: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: Espaciado.md,
     backgroundColor: Colores.tarjeta,
     padding: Espaciado.tarjeta,
     borderRadius: Radios.md,
@@ -213,6 +158,8 @@ const styles = StyleSheet.create({
     color: Colores.textoSecundario,
   },
   valor: {
+    flex: 1,
+    textAlign: 'right',
     fontSize: Tipografia.cuerpo,
     fontWeight: '600',
     color: Colores.texto,
@@ -222,42 +169,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: Tipografia.cuerpo,
     color: Colores.alerta,
-  },
-  toast: {
-    marginHorizontal: Espaciado.lg,
-    marginBottom: Espaciado.md,
-    padding: Espaciado.tarjeta,
-    borderRadius: Radios.lg,
-    backgroundColor: Colores.primarioOscuro,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Espaciado.md,
-    shadowColor: Colores.primarioOscuro,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  toastIcono: {
-    width: Tamanos.iconoPantalla,
-    height: Tamanos.iconoPantalla,
-    borderRadius: Radios.circular,
-    backgroundColor: Colores.primario,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  toastTextos: {
-    flex: 1,
-  },
-  toastTitulo: {
-    fontSize: Tipografia.cuerpo,
-    fontWeight: 'bold',
-    color: Colores.blanco,
-  },
-  toastSubtitulo: {
-    fontSize: Tipografia.pequeno,
-    color: Colores.fondo,
-    marginTop: Espaciado.xs,
   },
   zonaPulgar: {
     paddingHorizontal: Espaciado.xl,
