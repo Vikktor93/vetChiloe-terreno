@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "vetchiloe-terreno",
+    "name": "vetChiloé Terreno",
     "slug": "vetchiloe-terreno",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "cl.ulagos.vetchiloe.terreno",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -32,11 +33,25 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "e546fb5b-464a-4726-ba3f-655e63b6adb4"
+      }
+    },
+    "owner": "bryan05u"
   }
 }
