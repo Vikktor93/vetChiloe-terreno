@@ -112,8 +112,8 @@ Un módulo nuevo por tópico de la unidad:
 
 > ✏️ Completa en tu rama:
 
-- **Nombre:** …
-- **Rama:** `estudiante/nombre-apellido`
+- **Nombre:** Bryan Cárcamo
+- **Rama:** `estudiante/bryan-carcamo`
 
 ---
 ## Créditos
